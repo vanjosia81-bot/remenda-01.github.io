@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>REMENDA App</title>
+<meta name="description" content="REMENDA — Plataforma de serviços domésticos. Reporte problemas, receba propostas e contrate com segurança.">
+<meta name="theme-color" content="#1A1714">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --or:#E85C20;--orl:#FF7940;--orp:#FFF0E8;--orb:#C44E18;
+  --ch:#1A1714;--wg:#6B6560;--wgl:#A09A95;--cr:#FAF8F5;
+  --wh:#FFFFFF;--bd:rgba(26,23,20,.10);--bd2:rgba(26,23,20,.18);
+  --gr:#2A7A3B;--grp:#E9F5EC;--bl:#1556A8;--blp:#E3F0FF;
+  --pu:#6B3FA0;--pup:#F3EDFF;--re:#A32D2D;--rep:#FEF0F0;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;
+  --shadow:0 4px 20px rgba(26,23,20,.09);
+}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--ch);color:var(--ch)}
+.app-shell{height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:var(--cr);position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.4)}
+
+/* STATUS BAR */
+.status-bar{background:var(--ch);padding:10px 20px 6px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.sb-time{font-size:13px;font-weight:600;color:rgba(255,255,255,.85);font-family:'Syne',sans-serif}
+.sb-icons{font-size:12px;color:rgba(255,255,255,.6)}
+
+/* SCREENS */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;background:var(--cr);overflow-y:auto;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.screen.active{transform:translateX(0)}
+.screen.prev{transform:translateX(-30%)}
+.screen.slide-up{transform:translateY(100%)}
+.screen.active.from-up{transform:translateY(0)}
+
+/* BOTTOM NAV */
+.bottom-nav{background:var(--wh);border-top:1px solid var(--bd);padding:8px 0 max(8px,env(safe-area-inset-bottom));display:flex;flex-shrink:0}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:all .15s;position:relative}
+.bnav-icon{font-size:20px;line-height:1}
+.bnav-label{font-size:10px;color:var(--wgl);font-weight:500;transition:color .15s}
+.bnav-item.on .bnav-label{color:var(--or)}
+.bnav-badge{position:absolute;top:2px;right:calc(50% - 16px);width:16px;height:16px;background:var(--or);border-radius:50%;font-size:9px;font-weight:700;color:var(--wh);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif}
+
+/* COMMON UI */
+.screen-header{padding:16px 20px 12px;background:var(--wh);border-bottom:1px solid var(--bd);flex-shrink:0}
+.screen-header.dark{background:var(--ch)}
+.sh-top{display:flex;align-items:center;gap:12px;margin-bottom:0}
+.back-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ch);flex-shrink:0;transition:all .2s}
+.back-btn:hover{background:var(--ch);color:var(--wh);border-color:var(--ch)}
+.back-btn.white{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.8)}
+.back-btn.white:hover{background:rgba(255,255,255,.1)}
+.sh-title{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;flex:1}
+.sh-title.white{color:var(--wh)}
+.screen-body{flex:1;overflow-y:auto;padding:16px 20px}
+.screen-body.np{padding:0}
+
+.card{background:var(--wh);border:1px solid var(--bd);border-radius:var(--r-md);padding:16px 18px;margin-bottom:12px}
+.card-sm{background:var(--wh);border:1px solid var(--bd);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:8px}
+.sec-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.sec-link{font-size:12px;font-weight:400;color:var(--or);cursor:pointer}
+.row-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.row-item:last-child{border-bottom:none}
+.row-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.row-info{flex:1;min-width:0}
+.row-title{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:12px;color:var(--wg);margin-top:1px}
+.row-right{text-align:right;flex-shrink:0}
+
+.badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.b-open{background:var(--orp);color:#C45200}
+.b-prog{background:var(--blp);color:var(--bl)}
+.b-done{background:var(--grp);color:var(--gr)}
+.b-escrow{background:var(--pup);color:var(--pu)}
+.b-new{background:#FFF8E0;color:#8B5E00}
+.b-disp{background:var(--rep);color:var(--re)}
+
+.btn-full{width:100%;padding:14px;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-orange{background:var(--or);color:var(--wh)}
+.btn-orange:hover{background:var(--orl)}
+.btn-orange:active{transform:scale(.98)}
+.btn-dark{background:var(--ch);color:var(--wh)}
+.btn-ghost{background:none;color:var(--wg);border:1.5px solid var(--bd)}
+.btn-ghost:hover{border-color:var(--ch);color:var(--ch)}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;border:none;transition:all .2s}
+.btn-sm-or{background:var(--or);color:var(--wh)}
+.btn-sm-ghost{background:none;color:var(--wg);border:1px solid var(--bd)}
+.btn-sm-ghost:hover{border-color:var(--ch);color:var(--ch)}
+
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:500;margin-bottom:5px;color:var(--wg)}
+.form-input{width:100%;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--wh);color:var(--ch);outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--or)}
+.form-select{width:100%;border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--wh);color:var(--ch);outline:none;appearance:none}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.textarea{resize:none;min-height:80px}
+
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:var(--wh);flex-shrink:0}
+.av-lg{width:56px;height:56px;font-size:18px}
+.av-md{width:44px;height:44px;font-size:14px}
+.av-sm{width:34px;height:34px;font-size:11px}
+
+.stars{color:#F5A623;font-size:12px}
+.progress-bar{height:4px;background:var(--bd);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;background:var(--or);border-radius:4px;transition:width .4s}
+
+/* TOAST */
+.toast{position:absolute;bottom:80px;left:16px;right:16px;background:var(--ch);color:var(--wh);padding:12px 16px;border-radius:var(--r-md);font-size:13px;z-index:500;transform:translateY(20px);opacity:0;transition:all .3s;text-align:center;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* CHAT BUBBLES */
+.bubble-wrap{display:flex;margin-bottom:12px;gap:8px}
+.bubble-wrap.mine{flex-direction:row-reverse}
+.bubble{max-width:80%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.5}
+.bubble.them{background:var(--wh);border:1px solid var(--bd);border-bottom-left-radius:4px;color:var(--ch)}
+.bubble.mine-b{background:var(--or);border-bottom-right-radius:4px;color:var(--wh)}
+.bubble-time{font-size:10px;color:var(--wgl);align-self:flex-end}
+
+/* UPLOAD AREA */
+.upload-area{border:2px dashed var(--bd);border-radius:var(--r-md);padding:28px 16px;text-align:center;cursor:pointer;transition:all .2s;background:var(--wh)}
+.upload-area:hover{border-color:var(--or);background:var(--orp)}
+.ua-icon{font-size:28px;margin-bottom:8px}
+.ua-title{font-size:14px;font-weight:500;margin-bottom:4px}
+.ua-sub{font-size:12px;color:var(--wg)}
+
+/* MAP PLACEHOLDER */
+.map-ph{background:#E4EAF0;border-radius:var(--r-md);height:160px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:12px}
+.map-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);background-size:28px 28px}
+.map-pin{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid var(--wh);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+
+/* RATING STARS */
+.rating-stars{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.r-star{font-size:32px;cursor:pointer;transition:transform .15s;filter:grayscale(1);opacity:.4}
+.r-star.sel{filter:none;opacity:1;transform:scale(1.1)}
+
+/* ONBOARDING */
+.onb-screen{background:var(--ch);color:var(--wh)}
+.onb-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;text-align:center}
+.onb-icon{font-size:56px;margin-bottom:24px}
+.onb-title{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;margin-bottom:12px;color:var(--wh)}
+.onb-sub{font-size:15px;color:rgba(255,255,255,.55);line-height:1.7;max-width:280px;margin:0 auto 32px}
+.onb-dots{display:flex;gap:6px;margin-bottom:24px}
+.onb-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+.onb-dot.on{background:var(--or);width:22px;border-radius:4px}
+
+/* TERMS SCREEN */
+.terms-body{padding:20px;font-size:13px;color:var(--wg);line-height:1.9}
+.terms-body h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--or);margin:20px 0 8px}
+.terms-body h3:first-child{margin-top:0}
+.terms-body p{margin-bottom:10px}
+.terms-body ul{margin:6px 0 10px 18px}
+.terms-body li{margin-bottom:5px}
+.terms-accept{position:sticky;bottom:0;background:var(--wh);border-top:1px solid var(--bd);padding:16px 20px}
+.checkbox-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;cursor:pointer}
+.checkbox-row input{width:18px;height:18px;accent-color:var(--or);cursor:pointer;flex-shrink:0;margin-top:2px}
+.checkbox-row span{font-size:13px;color:var(--ch);line-height:1.5}
+
+/* PROFILE SECTION */
+.profile-hero{background:var(--ch);padding:24px 20px 20px;text-align:center}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid rgba(255,255,255,.1);margin-top:16px}
+.ps-item{padding:12px 8px;text-align:center;border-right:1px solid rgba(255,255,255,.1)}
+.ps-item:last-child{border-right:none}
+.ps-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--wh)}
+.ps-label{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px}
+
+/* PROPOSAL CARD */
+.proposal-card{background:var(--wh);border:1px solid var(--bd);border-left:3px solid var(--or);border-radius:0 var(--r-md) var(--r-md) 0;padding:14px 16px;margin-bottom:10px}
+
+/* TIMELINE */
+.tl-wrap{padding:0}
+.tl-item{display:flex;gap:12px;margin-bottom:0}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0}
+.tl-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;border:2px solid transparent}
+.tl-d-done{background:var(--grp);border-color:var(--gr);color:var(--gr)}
+.tl-d-act{background:var(--orp);border-color:var(--or);color:var(--or)}
+.tl-d-pend{background:var(--cr);border-color:var(--bd);color:var(--wg)}
+.tl-line{width:2px;flex:1;background:var(--bd);min-height:18px;margin:3px 0}
+.tl-line-done{background:var(--gr)}
+.tl-content{padding-bottom:16px;padding-top:2px;flex:1}
+.tl-title{font-size:13px;font-weight:500}
+.tl-sub{font-size:11px;color:var(--wg);margin-top:2px}
+
+/* NOTIFICATION ITEM */
+.notif-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.notif-item:last-child{border-bottom:none}
+.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.notif-content{flex:1}
+.notif-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.notif-sub{font-size:12px;color:var(--wg);line-height:1.5}
+.notif-time{font-size:11px;color:var(--wgl);margin-top:3px}
+
+/* SEARCH BAR */
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--cr);border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:14px;cursor:text}
+.sb-icon{font-size:16px;flex-shrink:0}
+.sb-placeholder{font-size:14px;color:var(--wgl)}
+
+/* CATEGORY PILL */
+.cat-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none}
+.cat-pills::-webkit-scrollbar{display:none}
+.cat-pill{padding:7px 14px;border-radius:100px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;border:1px solid var(--bd);background:var(--wh);color:var(--ch);transition:all .2s;font-family:'DM Sans',sans-serif}
+.cat-pill.on{background:var(--ch);color:var(--wh);border-color:var(--ch)}
+
+/* ESCROW BOX */
+.escrow-box{background:var(--ch);border-radius:var(--r-md);padding:18px;color:var(--wh);margin-bottom:14px}
+.eb-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.4);margin-bottom:4px}
+.eb-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700}
+.eb-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px}
+.eb-steps{display:flex;gap:6px;margin-top:14px}
+.eb-step{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.15)}
+.eb-step.done{background:var(--gr)}
+.eb-step.active{background:var(--or)}
+</style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#E85C20">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="REMENDA">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').catch(function(){});
+      });
+    }
+  </script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="status-bar">
+    <span class="sb-time" id="clock">10:52</span>
+    <span class="sb-icons">●●● 📶 🔋</span>
+  </div>
+
+  <div class="screens" id="screens">
+
+    <!-- ══ ONBOARDING ══ -->
+    <div class="screen active onb-screen" id="s-onb">
+      <div class="onb-body">
+        <div class="onb-icon" id="onb-icon">🔧</div>
+        <h1 class="onb-title" id="onb-title">Seu lar, resolvido.</h1>
+        <p class="onb-sub" id="onb-sub">Conectamos você a profissionais verificados para qualquer reparo ou reforma doméstica.</p>
+        <div class="onb-dots">
+          <div class="onb-dot on" id="od0"></div>
+          <div class="onb-dot" id="od1"></div>
+          <div class="onb-dot" id="od2"></div>
+        </div>
+        <button class="btn-full btn-orange" onclick="nextOnb()" id="onb-btn">Próximo</button>
+      </div>
+    </div>
+
+    <!-- ══ AUTH / ESCOLHA ══ -->
+    <div class="screen" id="s-auth">
+      <div style="background:var(--ch);padding:40px 28px;text-align:center;flex-shrink:0">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:var(--wh);display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:10px;height:10px;background:var(--or);border-radius:50%;display:inline-block"></span>REMENDA</div>
+        <p style="font-size:14px;color:rgba(255,255,255,.45);margin-top:8px">Como deseja continuar?</p>
+      </div>
+      <div style="padding:24px 20px">
+        <div class="card" style="cursor:pointer;transition:all .2s;border-left:3px solid var(--or)" onclick="goScreen('s-client-home')">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:48px;height:48px;background:var(--orp);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🏠</div>
+            <div style="flex:1"><div style="font-weight:600;font-size:15px;margin-bottom:3px">Sou Cliente</div><div style="font-size:13px;color:var(--wg)">Quero contratar serviços domésticos</div></div>
+            <span style="color:var(--wg);font-size:18px">→</span>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .2s;border-left:3px solid var(--bl)" onclick="goScreen('s-pro-home')">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:48px;height:48px;background:var(--blp);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🔧</div>
+            <div style="flex:1"><div style="font-weight:600;font-size:15px;margin-bottom:3px">Sou Profissional</div><div style="font-size:13px;color:var(--wg)">Quero receber chamados e trabalhar</div></div>
+            <span style="color:var(--wg);font-size:18px">→</span>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .2s" onclick="goScreen('s-login')">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:48px;height:48px;background:var(--cr);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🔑</div>
+            <div style="flex:1"><div style="font-weight:600;font-size:15px;margin-bottom:3px">Já tenho conta</div><div style="font-size:13px;color:var(--wg)">Entrar com e-mail e senha</div></div>
+            <span style="color:var(--wg);font-size:18px">→</span>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:20px;font-size:12px;color:var(--wgl)">Ao continuar, você aceita nossos <a href="#" style="color:var(--or);text-decoration:none" onclick="goScreen('s-terms-client');return false">Termos de Uso</a> e <a href="#" style="color:var(--or);text-decoration:none">Política de Privacidade</a></div>
+      </div>
+    </div>
+
+    <!-- ══ LOGIN ══ -->
+    <div class="screen" id="s-login">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Entrar</div></div>
+      </div>
+      <div class="screen-body">
+        <div class="form-group"><label class="form-label">E-mail</label><input class="form-input" type="email" placeholder="seu@email.com"></div>
+        <div class="form-group"><label class="form-label">Senha</label><input class="form-input" type="password" placeholder="••••••••"></div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-client-home')" style="margin-top:8px">Entrar</button>
+        <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--wg)"><a href="#" style="color:var(--or);text-decoration:none">Esqueci minha senha</a></div>
+      </div>
+    </div>
+
+    <!-- ══ TERMOS CLIENTE ══ -->
+    <div class="screen" id="s-terms-client">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Termos de Uso — Cliente</div></div>
+      </div>
+      <div class="screen-body np">
+        <div class="terms-body">
+          <h3>1. Identificação e Aceitação</h3>
+          <p>A plataforma REMENDA é operada pela REMENDA Plataforma Digital Ltda., CNPJ XX.XXX.XXX/0001-XX, com sede em Recife/PE. Ao utilizar a Plataforma, você aceita integralmente estes Termos (Marco Civil da Internet — Lei 12.965/2014).</p>
+          <h3>2. Cadastro</h3>
+          <p>Exige CPF válido, e-mail e telefone verificados por OTP. Menores de 18 anos precisam de autorização do responsável legal.</p>
+          <h3>3. Fluxo do Serviço</h3>
+          <p>Você publica um chamado com foto/vídeo, recebe propostas de profissionais próximos verificados, aceita a melhor proposta e realiza o pagamento via escrow.</p>
+          <h3>4. Pagamento e Escrow</h3>
+          <p>Aceita-se PIX e cartão (até 12x). Taxa de 15% sobre o valor do serviço. O valor fica retido na plataforma e é liberado em D+3 após sua confirmação de conclusão e período de garantia de 72 horas.</p>
+          <h3>5. Garantia de 72 Horas</h3>
+          <p>Após confirmar a conclusão, você tem 72 horas para reportar defeitos. O profissional retorna sem custo adicional (CDC — Lei 8.078/90, art. 18).</p>
+          <h3>6. Mediação de Disputas</h3>
+          <p>Em caso de conflito, a REMENDA atua como mediadora (Lei 13.140/2015). O foro é a Comarca de Recife/PE.</p>
+          <h3>7. Cancelamento</h3>
+          <p>Gratuito até início do deslocamento do profissional. Após, taxa de 20% do valor proposto.</p>
+          <h3>8. Privacidade (LGPD)</h3>
+          <p>Seus dados são tratados conforme a LGPD (Lei 13.709/2018). Base legal: execução de contrato (Art. 7°, V). Geolocalização: consentimento (Art. 7°, I). DPO: dpo@remenda.app.</p>
+          <h3>9. Segurança</h3>
+          <p>Criptografia TLS 1.3 em trânsito e AES-256 em repouso. Dados de cartão nunca armazenados pela REMENDA (PCI-DSS). Monitoramento contínuo.</p>
+          <h3>10. Direitos do Titular</h3>
+          <p>Acesso, correção, exclusão e portabilidade dos seus dados mediante solicitação para dpo@remenda.app. Prazo de resposta: 15 dias úteis (LGPD, art. 19).</p>
+        </div>
+        <div class="terms-accept">
+          <label class="checkbox-row"><input type="checkbox" id="tc1" onchange="updateTermsBtn('terms-btn')"><span>Li e aceito os Termos de Uso *</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="tc2" onchange="updateTermsBtn('terms-btn')"><span>Li e aceito a Política de Privacidade e autorizo o tratamento dos meus dados conforme a LGPD *</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="tc3" onchange="updateTermsBtn('terms-btn')"><span>Declaro ser maior de 18 anos ou ter autorização do meu responsável legal *</span></label>
+          <button class="btn-full btn-orange" id="terms-btn" disabled onclick="goScreen('s-cadastro-client')" style="margin-top:12px">Aceitar e continuar →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CADASTRO CLIENTE ══ -->
+    <div class="screen" id="s-cadastro-client">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Criar conta</div></div>
+        <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" style="width:60%"></div></div>
+      </div>
+      <div class="screen-body">
+        <div class="form-group"><label class="form-label">Nome completo *</label><input class="form-input" placeholder="Seu nome completo"></div>
+        <div class="form-group"><label class="form-label">CPF *</label><input class="form-input" placeholder="000.000.000-00" oninput="maskCPF(this)"></div>
+        <div class="form-group"><label class="form-label">E-mail *</label><input class="form-input" type="email" placeholder="seu@email.com"></div>
+        <div class="form-group"><label class="form-label">WhatsApp *</label><input class="form-input" placeholder="(81) 9 0000-0000" oninput="maskPhone(this)"></div>
+        <div class="form-group"><label class="form-label">Senha *</label><input class="form-input" type="password" placeholder="Mínimo 8 caracteres"></div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-client-home');showToast('🎉 Bem-vindo à REMENDA!')">Criar conta e entrar →</button>
+      </div>
+    </div>
+
+    <!-- ══ HOME CLIENTE ══ -->
+    <div class="screen" id="s-client-home">
+      <div style="background:var(--ch);padding:20px 20px 18px;flex-shrink:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--wh)">Olá, Ana Paula 👋</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.45);margin-top:2px">O que precisa resolver hoje?</div>
+          </div>
+          <div style="position:relative;cursor:pointer" onclick="goScreen('s-notificacoes')">
+            <span style="font-size:22px">🔔</span>
+            <div style="position:absolute;top:-2px;right:-2px;width:14px;height:14px;background:var(--or);border-radius:50%;font-size:8px;font-weight:700;color:var(--wh);display:flex;align-items:center;justify-content:center">3</div>
+          </div>
+        </div>
+        <div class="search-bar" onclick="goScreen('s-novo-chamado')" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);cursor:pointer">
+          <span class="sb-icon">🔍</span>
+          <span class="sb-placeholder" style="color:rgba(255,255,255,.4)">Descreva o problema...</span>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div class="cat-pills">
+          <div class="cat-pill on">Todos</div>
+          <div class="cat-pill" onclick="this.closest('.cat-pills').querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('on'));this.classList.add('on')">🔧 Encanamento</div>
+          <div class="cat-pill" onclick="this.closest('.cat-pills').querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('on'));this.classList.add('on')">⚡ Elétrica</div>
+          <div class="cat-pill" onclick="this.closest('.cat-pills').querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('on'));this.classList.add('on')">🧱 Alvenaria</div>
+          <div class="cat-pill" onclick="this.closest('.cat-pills').querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('on'));this.classList.add('on')">🧹 Limpeza</div>
+        </div>
+
+        <button class="btn-full btn-orange" onclick="goScreen('s-novo-chamado')" style="margin-bottom:16px">
+          📸 Reportar novo problema
+        </button>
+
+        <div class="sec-title">Meus chamados <span class="sec-link" onclick="goScreen('s-meus-chamados')">Ver todos</span></div>
+        <div onclick="goScreen('s-chamado-detalhe')" class="card-sm" style="border-left:3px solid var(--or);border-radius:0 var(--r-sm) var(--r-sm) 0;cursor:pointer">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:18px">🔧</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Torneira da cozinha pingando</div><div style="font-size:11px;color:var(--wg)">Boa Viagem · há 12 min</div></div>
+            <div class="badge b-open">3 propostas</div>
+          </div>
+        </div>
+        <div class="card-sm" style="border-left:3px solid var(--bl);border-radius:0 var(--r-sm) var(--r-sm) 0;cursor:pointer" onclick="goScreen('s-servico-andamento')">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:18px">🚿</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Troca de chuveiro elétrico</div><div style="font-size:11px;color:var(--wg)">Casa Amarela · hoje 10h</div></div>
+            <div class="badge b-prog">Andamento</div>
+          </div>
+        </div>
+        <div class="card-sm" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:18px">🪟</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Porta do quarto emperrada</div><div style="font-size:11px;color:var(--wg)">Boa Viagem · ontem</div></div>
+            <div class="badge b-done">Concluído</div>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:20px">Profissionais próximos</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div onclick="goScreen('s-perfil-pro')" style="cursor:pointer;background:var(--wh);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;display:flex;gap:12px;align-items:center">
+            <div class="avatar av-md" style="background:#E85C20">JF</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">João Ferreira</div><div style="font-size:11px;color:var(--wg)">Encanador · ★4.9 · 1,2km</div></div>
+            <div class="badge b-done" style="font-size:10px">Online</div>
+          </div>
+          <div style="background:var(--wh);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;display:flex;gap:12px;align-items:center">
+            <div class="avatar av-md" style="background:#1556A8">RO</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Rafael Oliveira</div><div style="font-size:11px;color:var(--wg)">Eletricista · ★4.8 · 2,1km</div></div>
+            <div class="badge b-done" style="font-size:10px">Online</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav" id="bnav-client">
+        <div class="bnav-item on" onclick="switchTab(this,'s-client-home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Início</div></div>
+        <div class="bnav-item" onclick="switchTab(this,'s-meus-chamados')"><div class="bnav-icon">📋</div><div class="bnav-label">Chamados</div></div>
+        <div class="bnav-item" onclick="switchTab(this,'s-novo-chamado')"><div class="bnav-icon" style="width:46px;height:46px;background:var(--or);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-10px;box-shadow:0 4px 14px rgba(232,92,32,.4)">➕</div><div class="bnav-label">Novo</div></div>
+        <div class="bnav-item" onclick="switchTab(this,'s-chat-list')"><div class="bnav-icon">💬</div><div class="bnav-label">Mensagens</div><div class="bnav-badge">2</div></div>
+        <div class="bnav-item" onclick="switchTab(this,'s-perfil-client')"><div class="bnav-icon">👤</div><div class="bnav-label">Perfil</div></div>
+      </div>
+    </div>
+
+    <!-- ══ NOVO CHAMADO ══ -->
+    <div class="screen" id="s-novo-chamado">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Novo Chamado</div></div>
+        <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" style="width:33%"></div></div>
+      </div>
+      <div class="screen-body">
+        <div class="form-group">
+          <label class="form-label">Tipo de serviço *</label>
+          <div class="cat-pills" style="margin-bottom:0">
+            <div class="cat-pill on" onclick="selCat(this)">🔧 Encanamento</div>
+            <div class="cat-pill" onclick="selCat(this)">⚡ Elétrica</div>
+            <div class="cat-pill" onclick="selCat(this)">🧱 Alvenaria</div>
+            <div class="cat-pill" onclick="selCat(this)">🏠 Reforma</div>
+            <div class="cat-pill" onclick="selCat(this)">🧹 Limpeza</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label class="form-label">Descreva o problema *</label>
+          <textarea class="form-input textarea" placeholder="Ex: Torneira da cozinha está pingando há 2 dias, já tentei apertar mas não para..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fotos ou vídeo</label>
+          <div class="upload-area" onclick="showToast('📸 Câmera aberta!')">
+            <div class="ua-icon">📸</div>
+            <div class="ua-title">Toque para fotografar ou filmar</div>
+            <div class="ua-sub">Ajuda o profissional a fazer uma proposta precisa</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Localização</label>
+          <div class="map-ph">
+            <div class="map-grid-bg"></div>
+            <div class="map-pin" style="background:var(--or);top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+            <div class="map-pin" style="background:var(--gr);top:35%;left:40%"></div>
+            <div class="map-pin" style="background:var(--bl);top:60%;left:65%"></div>
+          </div>
+          <input class="form-input" placeholder="📍 Confirme seu endereço">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Urgência</label>
+          <select class="form-select">
+            <option>Urgente — preciso hoje</option>
+            <option>Nos próximos 2 dias</option>
+            <option>Sem pressa — estou pesquisando</option>
+          </select>
+        </div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-chamado-detalhe');showToast('🔍 Buscando profissionais...')">
+          🔍 Publicar chamado
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ DETALHE CHAMADO ══ -->
+    <div class="screen" id="s-chamado-detalhe">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Propostas recebidas</div></div>
+      </div>
+      <div class="screen-body">
+        <div class="card" style="background:var(--orp);border-color:rgba(232,92,32,.2)">
+          <div style="font-size:11px;font-weight:500;color:var(--or);margin-bottom:4px">CHAMADO #5821</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:2px">Torneira da cozinha pingando</div>
+          <div style="font-size:12px;color:var(--wg)">Boa Viagem · publicado há 4 min</div>
+          <div style="margin-top:8px;font-size:12px;color:var(--or);font-weight:500">🔔 3 propostas recebidas · 14 profissionais notificados</div>
+        </div>
+
+        <div class="sec-title">Propostas</div>
+        <div class="proposal-card" onclick="goScreen('s-aceitar-proposta')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar av-sm" style="background:#E85C20">JF</div>
+              <div><div style="font-size:13px;font-weight:500">João Ferreira</div><div class="stars">★★★★★ <span style="color:var(--wg);font-size:11px">4.9 (87)</span></div></div>
+            </div>
+            <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--ch)">R$ 180</div>
+          </div>
+          <div style="font-size:13px;color:var(--wg);margin-bottom:10px;line-height:1.5">"Tenho experiência com esse tipo de vazamento. Posso ir hoje ainda. Incluo 30 dias de garantia."</div>
+          <div style="font-size:11px;color:var(--wg);margin-bottom:10px">📍 1,2 km · Disponível agora · Verificado CREA-PE</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-full btn-orange" style="flex:1;padding:10px;font-size:13px" onclick="event.stopPropagation();goScreen('s-aceitar-proposta')">Aceitar proposta</button>
+            <button class="btn-full btn-ghost" style="flex:1;padding:10px;font-size:13px" onclick="event.stopPropagation();showToast('Proposta recusada.')">Recusar</button>
+          </div>
+        </div>
+        <div class="proposal-card" style="border-left-color:var(--bl)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar av-sm" style="background:#1556A8">MS</div>
+              <div><div style="font-size:13px;font-weight:500">Marcos Silva</div><div class="stars">★★★★☆ <span style="color:var(--wg);font-size:11px">4.7 (43)</span></div></div>
+            </div>
+            <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--ch)">R$ 150</div>
+          </div>
+          <div style="font-size:13px;color:var(--wg);margin-bottom:10px;line-height:1.5">"Posso ir amanhã de manhã. Cobro peça + mão de obra separado."</div>
+          <div style="font-size:11px;color:var(--wg);margin-bottom:10px">📍 2,8 km · Disponível amanhã</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-full btn-dark" style="flex:1;padding:10px;font-size:13px" onclick="showToast('Proposta aceita!')">Aceitar</button>
+            <button class="btn-full btn-ghost" style="flex:1;padding:10px;font-size:13px" onclick="showToast('Proposta recusada.')">Recusar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ACEITAR PROPOSTA / PAGAMENTO ══ -->
+    <div class="screen" id="s-aceitar-proposta">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Confirmar e pagar</div></div>
+      </div>
+      <div class="screen-body">
+        <div class="escrow-box">
+          <div class="eb-label">Valor a pagar (escrow)</div>
+          <div class="eb-val">R$ 180,00</div>
+          <div class="eb-sub">Retido com segurança até você aprovar o serviço</div>
+          <div class="eb-steps" style="margin-top:12px">
+            <div class="eb-step active"></div>
+            <div class="eb-step"></div>
+            <div class="eb-step"></div>
+            <div class="eb-step"></div>
+            <div class="eb-step"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:10px">Resumo</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--wg)">Serviço</span><span>Reparo de torneira</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--wg)">Profissional</span><span>João Ferreira</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--wg)">Garantia</span><span style="color:var(--gr)">72 horas ✓</span></div>
+          <div style="height:1px;background:var(--bd);margin:10px 0"></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Total</span><span>R$ 180,00</span></div>
+        </div>
+        <div class="sec-title">Forma de pagamento</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <label style="display:flex;align-items:center;gap:10px;background:var(--wh);border:1.5px solid var(--or);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer">
+            <input type="radio" name="pmt" checked style="accent-color:var(--or)">
+            <span style="font-size:14px">💚 PIX — instantâneo</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;background:var(--wh);border:1.5px solid var(--bd);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer">
+            <input type="radio" name="pmt" style="accent-color:var(--or)">
+            <span style="font-size:14px">💳 Cartão de crédito (até 12x)</span>
+          </label>
+        </div>
+        <div style="background:var(--orp);border-radius:var(--r-sm);padding:12px;font-size:12px;color:#7A3010;margin-bottom:16px;line-height:1.6">
+          🔒 Ao confirmar, você aceita o <strong>Contrato Digital</strong> que será gerado automaticamente. Seu pagamento fica em custódia segura e só é liberado ao profissional após sua aprovação.
+        </div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-servico-andamento');showToast('✅ Pagamento confirmado! Contrato gerado.')">Confirmar pagamento e contrato →</button>
+      </div>
+    </div>
+
+    <!-- ══ SERVIÇO EM ANDAMENTO ══ -->
+    <div class="screen" id="s-servico-andamento">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Acompanhar serviço</div></div>
+      </div>
+      <div class="screen-body">
+        <div class="escrow-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div class="eb-label">Em custódia (escrow)</div><div class="eb-val">R$ 180,00</div></div>
+            <div class="badge b-prog" style="margin-top:4px">Em andamento</div>
+          </div>
+          <div class="eb-steps" style="margin-top:14px">
+            <div class="eb-step done"></div>
+            <div class="eb-step done"></div>
+            <div class="eb-step active"></div>
+            <div class="eb-step"></div>
+            <div class="eb-step"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.3);margin-top:4px">
+            <span>Pago</span><span>Contrato</span><span style="color:var(--or)">Em execução</span><span>Garantia</span><span>Repasse</span>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;align-items:center;gap:14px">
+          <div class="avatar av-lg" style="background:#E85C20">JF</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:600">João Ferreira</div>
+            <div class="stars" style="margin:2px 0">★★★★★ 4.9</div>
+            <div style="font-size:12px;color:var(--or);font-weight:500">🔵 A caminho · 8 min</div>
+          </div>
+          <button class="btn-sm btn-sm-or" onclick="goScreen('s-chat')">💬</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Timeline</div>
+          <div class="tl-wrap">
+            <div class="tl-item"><div class="tl-left"><div class="tl-dot tl-d-done">✓</div><div class="tl-line tl-line-done"></div></div><div class="tl-content"><div class="tl-title">Chamado publicado</div><div class="tl-sub">há 18 min</div></div></div>
+            <div class="tl-item"><div class="tl-left"><div class="tl-dot tl-d-done">✓</div><div class="tl-line tl-line-done"></div></div><div class="tl-content"><div class="tl-title">Proposta aceita</div><div class="tl-sub">João Ferreira · R$ 180</div></div></div>
+            <div class="tl-item"><div class="tl-left"><div class="tl-dot tl-d-done">✓</div><div class="tl-line tl-line-done"></div></div><div class="tl-content"><div class="tl-title">Pagamento confirmado</div><div class="tl-sub">PIX · escrow ativo</div></div></div>
+            <div class="tl-item"><div class="tl-left"><div class="tl-dot tl-d-act">●</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">Profissional a caminho</div><div class="tl-sub">Previsão: 8 minutos</div></div></div>
+            <div class="tl-item"><div class="tl-left"><div class="tl-dot tl-d-pend">5</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">Execução do serviço</div><div class="tl-sub">Aguardando chegada</div></div></div>
+            <div class="tl-item"><div class="tl-left"><div class="tl-dot tl-d-pend">6</div></div><div class="tl-content"><div class="tl-title">Confirmação + avaliação</div><div class="tl-sub">Você aprova e avalia</div></div></div>
+          </div>
+        </div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-avaliar')">Serviço concluído — avaliar →</button>
+        <button class="btn-full btn-ghost" style="margin-top:8px" onclick="goScreen('s-disputa')">Reportar problema</button>
+      </div>
+    </div>
+
+    <!-- ══ AVALIAR ══ -->
+    <div class="screen" id="s-avaliar">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Avaliar serviço</div></div>
+      </div>
+      <div class="screen-body" style="text-align:center">
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:12px;text-align:left">
+            <div class="avatar av-md" style="background:#E85C20">JF</div>
+            <div><div style="font-weight:600">João Ferreira</div><div style="font-size:12px;color:var(--wg)">Reparo de torneira · R$ 180</div></div>
+          </div>
+        </div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:4px">Como foi o serviço?</div>
+        <div style="font-size:13px;color:var(--wg);margin-bottom:4px">Sua avaliação ajuda outros clientes a escolher bem</div>
+        <div class="rating-stars" id="stars">
+          <span class="r-star" onclick="selStar(1)" data-v="1">⭐</span>
+          <span class="r-star" onclick="selStar(2)" data-v="2">⭐</span>
+          <span class="r-star" onclick="selStar(3)" data-v="3">⭐</span>
+          <span class="r-star" onclick="selStar(4)" data-v="4">⭐</span>
+          <span class="r-star sel" onclick="selStar(5)" data-v="5">⭐</span>
+        </div>
+        <div style="text-align:left">
+          <div class="form-group"><label class="form-label">Deixe um comentário (opcional)</label><textarea class="form-input textarea" placeholder="O que achou do serviço e do profissional?"></textarea></div>
+        </div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-client-home');showToast('⭐ Obrigado pela avaliação! R$ 180 será repassado em D+3.')">Confirmar e liberar pagamento →</button>
+        <p style="font-size:11px;color:var(--wg);margin-top:12px;line-height:1.6">Ao confirmar, você ativa a garantia de 72h. Após esse prazo, o pagamento é liberado automaticamente ao profissional.</p>
+      </div>
+    </div>
+
+    <!-- ══ DISPUTA ══ -->
+    <div class="screen" id="s-disputa">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Reportar problema</div></div>
+      </div>
+      <div class="screen-body">
+        <div style="background:var(--rep);border-radius:var(--r-md);padding:14px;margin-bottom:16px;font-size:13px;color:var(--re);line-height:1.6">
+          ⚠️ O pagamento permanecerá retido em escrow até a resolução. Nossa equipe analisará as evidências e apresentará uma proposta em até 6 horas.
+        </div>
+        <div class="form-group"><label class="form-label">Descreva o problema *</label><textarea class="form-input textarea" placeholder="Ex: O piso ficou empeno em 3 pontos após a obra..."></textarea></div>
+        <div class="form-group">
+          <label class="form-label">Evidências (fotos/vídeo)</label>
+          <div class="upload-area" onclick="showToast('📸 Câmera aberta!')"><div class="ua-icon">📷</div><div class="ua-title">Enviar fotos ou vídeo</div><div class="ua-sub">Essencial para a mediação</div></div>
+        </div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-client-home');showToast('⚖️ Disputa aberta! Você será contatado em até 6h.')">Abrir disputa formal</button>
+      </div>
+    </div>
+
+    <!-- ══ CHAT ══ -->
+    <div class="screen" id="s-chat">
+      <div class="screen-header">
+        <div class="sh-top">
+          <button class="back-btn" onclick="goBack()">←</button>
+          <div class="avatar av-sm" style="background:#E85C20">JF</div>
+          <div style="flex:1"><div class="sh-title" style="font-size:15px">João Ferreira</div><div style="font-size:11px;color:var(--or)">● Online agora</div></div>
+        </div>
+      </div>
+      <div class="screen-body" style="display:flex;flex-direction:column;gap:0;justify-content:flex-end">
+        <div class="bubble-wrap"><div class="bubble them">Olá Ana Paula! Vi seu chamado sobre a torneira. Posso ir hoje às 14h, me confirma?</div><div class="bubble-time">10:44</div></div>
+        <div class="bubble-wrap mine"><div class="bubble-time">10:46</div><div class="bubble mine-b">Perfeito! Pode vir às 14h sim. Porta principal do prédio.</div></div>
+        <div class="bubble-wrap"><div class="bubble them">Ótimo! Estarei lá pontualmente. Já estou a caminho, previsão de 8 min.</div><div class="bubble-time">10:52</div></div>
+      </div>
+      <div style="padding:12px 16px;background:var(--wh);border-top:1px solid var(--bd);display:flex;gap:8px;flex-shrink:0">
+        <input class="form-input" style="flex:1;margin:0" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMsg(this)">
+        <button class="btn-sm btn-sm-or" onclick="sendMsg(document.querySelector('#s-chat .form-input'))">→</button>
+      </div>
+    </div>
+
+    <!-- ══ MEUS CHAMADOS ══ -->
+    <div class="screen" id="s-meus-chamados">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Meus chamados</div></div>
+      </div>
+      <div class="screen-body">
+        <div class="cat-pills"><div class="cat-pill on">Todos</div><div class="cat-pill" onclick="selCat(this)">Abertos</div><div class="cat-pill" onclick="selCat(this)">Em andamento</div><div class="cat-pill" onclick="selCat(this)">Concluídos</div></div>
+        <div onclick="goScreen('s-chamado-detalhe')" class="row-item"><div class="row-icon" style="background:var(--orp)">🔧</div><div class="row-info"><div class="row-title">Torneira da cozinha pingando</div><div class="row-sub">há 12 min · Boa Viagem</div></div><div class="row-right"><div class="badge b-open">3 propostas</div></div></div>
+        <div onclick="goScreen('s-servico-andamento')" class="row-item"><div class="row-icon" style="background:var(--blp)">🚿</div><div class="row-info"><div class="row-title">Troca de chuveiro elétrico</div><div class="row-sub">hoje 10h · Casa Amarela</div></div><div class="row-right"><div class="badge b-prog">Andamento</div></div></div>
+        <div class="row-item"><div class="row-icon" style="background:var(--grp)">🪟</div><div class="row-info"><div class="row-title">Porta do quarto emperrada</div><div class="row-sub">ontem · Boa Viagem</div></div><div class="row-right"><div class="badge b-done">Concluído</div><div style="font-size:11px;color:var(--wg);margin-top:2px">R$ 120</div></div></div>
+        <div class="row-item"><div class="row-icon" style="background:var(--pup)">🧱</div><div class="row-info"><div class="row-title">Reforma do banheiro</div><div class="row-sub">5 dias atrás · Setúbal</div></div><div class="row-right"><div class="badge b-escrow">Garantia 72h</div><div style="font-size:11px;color:var(--wg);margin-top:2px">R$ 1.400</div></div></div>
+      </div>
+    </div>
+
+    <!-- ══ NOTIFICAÇÕES ══ -->
+    <div class="screen" id="s-notificacoes">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Notificações</div></div>
+      </div>
+      <div class="screen-body">
+        <div class="card">
+          <div class="notif-item" onclick="goScreen('s-chamado-detalhe')"><div class="notif-dot" style="background:var(--or)"></div><div class="notif-content"><div class="notif-title">Nova proposta recebida</div><div class="notif-sub">João Ferreira enviou uma proposta de R$ 180 para seu chamado.</div><div class="notif-time">há 5 min</div></div></div>
+          <div class="notif-item"><div class="notif-dot" style="background:var(--bl)"></div><div class="notif-content"><div class="notif-title">Profissional a caminho</div><div class="notif-sub">Rafael chegará em 8 minutos para o serviço do chuveiro.</div><div class="notif-time">há 12 min</div></div></div>
+          <div class="notif-item"><div class="notif-dot" style="background:var(--gr)"></div><div class="notif-content"><div class="notif-title">Garantia ativa — 72h</div><div class="notif-sub">Serviço da porta concluído. Garantia ativa até amanhã às 18h.</div><div class="notif-time">ontem</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PERFIL CLIENTE ══ -->
+    <div class="screen" id="s-perfil-client">
+      <div class="profile-hero">
+        <div class="avatar av-lg" style="background:#E85C20;margin:0 auto 10px">AP</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--wh)">Ana Paula Souza</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.45);margin-top:4px">ana.paula@email.com</div>
+        <div class="profile-stats">
+          <div class="ps-item"><div class="ps-val">12</div><div class="ps-label">Serviços</div></div>
+          <div class="ps-item"><div class="ps-val">4.9</div><div class="ps-label">Avaliação</div></div>
+          <div class="ps-item"><div class="ps-val">R$0</div><div class="ps-label">Em escrow</div></div>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div class="card">
+          <div onclick="goScreen('s-meus-chamados')" class="row-item"><div style="font-size:18px">📋</div><div class="row-info"><div class="row-title">Meus chamados</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">💳</div><div class="row-info"><div class="row-title">Formas de pagamento</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">📍</div><div class="row-info"><div class="row-title">Endereços salvos</div></div><span>›</span></div>
+          <div onclick="goScreen('s-terms-client')" class="row-item"><div style="font-size:18px">📄</div><div class="row-info"><div class="row-title">Termos de Uso</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">🔒</div><div class="row-info"><div class="row-title">Privacidade e dados (LGPD)</div></div><span>›</span></div>
+          <div class="row-item" style="color:var(--re)"><div style="font-size:18px">🚪</div><div class="row-info"><div class="row-title" style="color:var(--re)">Sair</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HOME PROFISSIONAL ══ -->
+    <div class="screen" id="s-pro-home">
+      <div style="background:var(--ch);padding:20px;flex-shrink:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar av-sm" style="background:#E85C20">JF</div>
+            <div><div style="font-size:14px;font-weight:600;color:var(--wh)">João Ferreira</div><div style="font-size:11px;color:rgba(255,255,255,.4)">Encanador · CREA-PE</div></div>
+          </div>
+          <div style="background:rgba(42,122,59,.25);border:1px solid rgba(42,122,59,.4);color:#7EE89A;font-size:11px;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px">
+            <span style="width:6px;height:6px;background:#7EE89A;border-radius:50%;display:inline-block"></span>Disponível
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid rgba(255,255,255,.1);padding-top:14px">
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--wh)">R$14k</div><div style="font-size:10px;color:rgba(255,255,255,.4)">MÊS</div></div>
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--wh)">4.9</div><div style="font-size:10px;color:rgba(255,255,255,.4)">NOTA</div></div>
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--wh)">87</div><div style="font-size:10px;color:rgba(255,255,255,.4)">SERVIÇOS</div></div>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div class="sec-title">Chamados na sua área <span style="font-size:11px;font-weight:400;color:var(--wg);font-family:'DM Sans',sans-serif">Boa Viagem · 5km</span></div>
+        <div onclick="goScreen('s-pro-chamado')" class="card-sm" style="border-left:3px solid var(--or);border-radius:0 var(--r-sm) var(--r-sm) 0;cursor:pointer">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:18px">🔧</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Torneira da cozinha pingando</div><div style="font-size:11px;color:var(--wg)">Boa Viagem · há 4 min</div></div>
+            <div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--or)">R$80-160</div><div style="font-size:10px;color:var(--wg)">1,2km</div></div>
+          </div>
+        </div>
+        <div class="card-sm" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:18px">💧</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Cano estourado embaixo da pia</div><div style="font-size:11px;color:var(--wg)">Pina · há 11 min · Urgente</div></div>
+            <div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--or)">R$200+</div><div style="font-size:10px;color:var(--wg)">2,7km</div></div>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:20px">Em execução</div>
+        <div onclick="goScreen('s-pro-execucao')" class="card" style="border-left:3px solid var(--bl);border-radius:0 var(--r-md) var(--r-md) 0;cursor:pointer">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar av-sm" style="background:var(--orp);color:var(--or)">AP</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Troca de sifão e válvula</div><div style="font-size:11px;color:var(--wg)">Ana Paula · Graças</div></div>
+            <div class="badge b-prog">Andamento</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="bnav-item on" onclick="switchTab(this,'s-pro-home')"><div class="bnav-icon">📍</div><div class="bnav-label">Chamados</div></div>
+        <div class="bnav-item" onclick="switchTab(this,'s-pro-ganhos')"><div class="bnav-icon">💰</div><div class="bnav-label">Ganhos</div></div>
+        <div class="bnav-item" onclick="switchTab(this,'s-chat-list')"><div class="bnav-icon">💬</div><div class="bnav-label">Chat</div><div class="bnav-badge">1</div></div>
+        <div class="bnav-item" onclick="switchTab(this,'s-pro-perfil')"><div class="bnav-icon">👤</div><div class="bnav-label">Perfil</div></div>
+      </div>
+    </div>
+
+    <!-- ══ PRO: VER CHAMADO ══ -->
+    <div class="screen" id="s-pro-chamado">
+      <div class="screen-header dark">
+        <div class="sh-top"><button class="back-btn white" onclick="goBack()">←</button><div class="sh-title white">Novo chamado próximo</div></div>
+      </div>
+      <div class="screen-body">
+        <div style="background:var(--orp);border:1px solid rgba(232,92,32,.2);border-radius:var(--r-md);padding:14px;margin-bottom:14px">
+          <div style="font-size:11px;color:var(--or);font-weight:500;margin-bottom:4px">📍 1,2 km de você · há 4 min</div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px">Torneira da cozinha pingando</div>
+          <div style="font-size:13px;color:var(--wg);line-height:1.5">"A torneira do lado direito da pia está pingando. Já tentei apertar mas não para."</div>
+        </div>
+        <div style="background:var(--wh);border-radius:var(--r-md);height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;border:1px solid var(--bd)">
+          <span style="font-size:13px;color:var(--wg)">📸 2 fotos · 🎥 1 vídeo — toque para ver</span>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:500;margin-bottom:10px">Enviar proposta</div>
+          <div class="form-group"><label class="form-label">Seu preço *</label><input class="form-input" placeholder="R$ 0,00" value="R$ 180" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700"></div>
+          <div class="form-group"><label class="form-label">Mensagem</label><textarea class="form-input textarea" style="min-height:64px">Posso ir hoje ainda. Tenho experiência com esse tipo de vazamento. Incluo garantia de 72h.</textarea></div>
+        </div>
+        <button class="btn-full btn-orange" onclick="goScreen('s-pro-home');showToast('✅ Proposta enviada!')">Enviar proposta</button>
+        <button class="btn-full btn-ghost" style="margin-top:8px" onclick="goBack()">Recusar chamado</button>
+      </div>
+    </div>
+
+    <!-- ══ PRO: EXECUÇÃO ══ -->
+    <div class="screen" id="s-pro-execucao">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Serviço em andamento</div></div>
+      </div>
+      <div class="screen-body">
+        <div class="escrow-box">
+          <div class="eb-label">A receber (escrow)</div>
+          <div class="eb-val">R$ 153,00</div>
+          <div class="eb-sub">R$ 180 − 15% taxa REMENDA · Repasse em D+3</div>
+        </div>
+        <div class="card" style="display:flex;align-items:center;gap:12px">
+          <div class="avatar av-md" style="background:#E85C20">AP</div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">Ana Paula Souza</div><div style="font-size:12px;color:var(--wg)">Rua das Flores, 142 · Graças</div></div>
+          <button class="btn-sm btn-sm-or" onclick="goScreen('s-chat')">💬</button>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:500;margin-bottom:12px">Registrar conclusão</div>
+          <div class="upload-area" style="margin-bottom:12px" onclick="showToast('📸 Tire uma foto do serviço concluído')"><div class="ua-icon">📷</div><div class="ua-title">Foto do serviço concluído</div><div class="ua-sub">Obrigatório para liberar pagamento</div></div>
+          <button class="btn-full btn-orange" onclick="goScreen('s-pro-home');showToast('✅ Serviço concluído registrado! Aguardando aprovação do cliente.')">Marcar como concluído</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PRO: GANHOS ══ -->
+    <div class="screen" id="s-pro-ganhos">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Meus ganhos</div></div>
+      </div>
+      <div class="screen-body">
+        <div style="background:var(--ch);border-radius:var(--r-lg);padding:20px;margin-bottom:14px;color:var(--wh)">
+          <div style="font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px">Abril 2026</div>
+          <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:700;margin:6px 0">R$ 2.340</div>
+          <div style="font-size:12px;color:rgba(42,122,59,.8)">▲ 18% vs mês anterior</div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:14px">
+            <div><div style="font-size:11px;color:rgba(255,255,255,.4)">A receber</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#C3B0FF">R$ 320</div></div>
+            <div><div style="font-size:11px;color:rgba(255,255,255,.4)">Serviços</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">18</div></div>
+            <div><div style="font-size:11px;color:rgba(255,255,255,.4)">Ticket médio</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">R$ 130</div></div>
+          </div>
+        </div>
+        <div class="sec-title">Extrato</div>
+        <div class="card">
+          <div class="row-item"><div style="font-size:14px">🔧</div><div class="row-info"><div class="row-title">Troca de sifão</div><div class="row-sub">14/04 · Ana Paula S.</div></div><div class="row-right"><div style="font-weight:600;color:var(--gr)">+R$ 140</div><div class="badge b-escrow" style="font-size:10px;margin-top:2px">Garantia</div></div></div>
+          <div class="row-item"><div style="font-size:14px">💧</div><div class="row-info"><div class="row-title">Reparo de encanamento</div><div class="row-sub">12/04 · Maria T.</div></div><div class="row-right"><div style="font-weight:600;color:var(--gr)">+R$ 220</div><div class="badge b-done" style="font-size:10px;margin-top:2px">Pago</div></div></div>
+          <div class="row-item"><div style="font-size:14px">🚿</div><div class="row-info"><div class="row-title">Instalação de torneira</div><div class="row-sub">10/04 · Carlos M.</div></div><div class="row-right"><div style="font-weight:600;color:var(--gr)">+R$ 180</div><div class="badge b-done" style="font-size:10px;margin-top:2px">Pago</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PERFIL PRO ══ -->
+    <div class="screen" id="s-perfil-pro">
+      <div class="profile-hero">
+        <div class="avatar av-lg" style="background:#E85C20;margin:0 auto 10px">JF</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--wh)">João Ferreira</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.45);margin-top:4px">Bombeiro Hidráulico · CREA-PE 45.821</div>
+        <div style="display:flex;justify-content:center;margin-top:8px"><div style="background:rgba(42,122,59,.25);border:1px solid rgba(42,122,59,.4);color:#7EE89A;font-size:11px;padding:4px 12px;border-radius:20px">✓ Profissional verificado</div></div>
+        <div class="profile-stats">
+          <div class="ps-item"><div class="ps-val">4.9</div><div class="ps-label">Avaliação</div></div>
+          <div class="ps-item"><div class="ps-val">87</div><div class="ps-label">Serviços</div></div>
+          <div class="ps-item"><div class="ps-val">98%</div><div class="ps-label">Conclusão</div></div>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div class="card">
+          <div class="row-item"><div style="font-size:18px">📄</div><div class="row-info"><div class="row-title">Termos de Uso — Profissional</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">🪪</div><div class="row-info"><div class="row-title">Meus documentos</div><div class="row-sub">CREA-PE · RG · Antecedentes</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">💳</div><div class="row-info"><div class="row-title">Chave PIX</div><div class="row-sub">joao@cpf.com · ativa</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">🔒</div><div class="row-info"><div class="row-title">Privacidade e LGPD</div></div><span>›</span></div>
+          <div class="row-item" style="cursor:pointer" onclick="goScreen('s-auth')"><div style="font-size:18px">🚪</div><div class="row-info"><div class="row-title" style="color:var(--re)">Sair</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PRO PERFIL (painel) ══ -->
+    <div class="screen" id="s-pro-perfil">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Meu perfil</div></div>
+      </div>
+      <div class="screen-body">
+        <div style="text-align:center;padding:20px 0">
+          <div class="avatar av-lg" style="background:#E85C20;margin:0 auto 10px">JF</div>
+          <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">João Ferreira</div>
+          <div style="font-size:13px;color:var(--wg);margin-top:4px">Bombeiro Hidráulico · CREA-PE 45.821</div>
+          <div class="stars" style="margin-top:8px;font-size:14px">★★★★★ 4.9 (87 avaliações)</div>
+        </div>
+        <div class="card">
+          <div onclick="goScreen('s-terms-pro')" class="row-item"><div style="font-size:18px">📄</div><div class="row-info"><div class="row-title">Termos e Contrato</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">🪪</div><div class="row-info"><div class="row-title">Documentos</div><div class="row-sub">Todos verificados ✓</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">📍</div><div class="row-info"><div class="row-title">Área de atuação</div><div class="row-sub">Boa Viagem · 5km</div></div><span>›</span></div>
+          <div class="row-item"><div style="font-size:18px">💳</div><div class="row-info"><div class="row-title">PIX</div><div class="row-sub">joao@cpf.com</div></div><span>›</span></div>
+          <div class="row-item" onclick="goScreen('s-auth')"><div style="font-size:18px">🚪</div><div class="row-info"><div class="row-title" style="color:var(--re)">Sair</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TERMOS PRO ══ -->
+    <div class="screen" id="s-terms-pro">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Termos — Profissional</div></div>
+      </div>
+      <div class="screen-body np">
+        <div class="terms-body">
+          <h3>1. Habilitação</h3>
+          <p>Para operar como Profissional na REMENDA, você deve apresentar documento de identidade com verificação biométrica (liveness check), comprovante de residência dos últimos 90 dias, registro profissional ativo (CREA-PE ou equivalente, quando aplicável) e autorizar a consulta de antecedentes criminais via BNMP com renovação semestral automática.</p>
+          <h3>2. Aprovação e Suspensão</h3>
+          <p>O cadastro é analisado em até 24 horas úteis. A aprovação pode ser negada ou cancelada por irregularidades, informações falsas ou violações destes Termos. Cancelamentos recorrentes podem resultar em suspensão.</p>
+          <h3>3. Comissão</h3>
+          <p>A REMENDA retém 15% (quinze por cento) de cada serviço contratado via plataforma como taxa de intermediação. O valor líquido é repassado via PIX em D+3.</p>
+          <h3>4. Responsabilidade</h3>
+          <p>Você é civil e criminalmente responsável pelos danos causados aos clientes. A REMENDA não é parte do contrato de serviço, atuando exclusivamente como intermediadora.</p>
+          <h3>5. Garantia Obrigatória de 72h</h3>
+          <p>Todo serviço tem garantia de 72 horas. Em caso de defeito reportado, você deve retornar e refazer sem custo adicional. A recusa injustificada pode resultar em suspensão.</p>
+          <h3>6. Código de Conduta</h3>
+          <ul>
+            <li>Pontualidade e respeito ao cliente</li>
+            <li>Sigilo sobre dados pessoais do cliente</li>
+            <li>Comunicação exclusivamente via plataforma</li>
+            <li>Vedação de pagamentos fora da plataforma</li>
+            <li>Apresentação pessoal adequada</li>
+          </ul>
+          <h3>7. Privacidade (LGPD)</h3>
+          <p>Seus dados são tratados conforme a LGPD (Lei 13.709/2018). Base legal: execução de contrato (Art. 7°, V). A BNMP é consultada com base em obrigação legal (Art. 7°, II). DPO: dpo@remenda.app.</p>
+          <h3>8. Contrato de Adesão</h3>
+          <p>Ao aceitar estes termos, você celebra com a REMENDA um contrato de adesão com plena validade jurídica nos termos da MP nº 2.200-2/2001 (ICP-Brasil). Foro: Comarca de Recife/PE.</p>
+        </div>
+        <div class="terms-accept">
+          <label class="checkbox-row"><input type="checkbox" id="tp1" onchange="updateTermsBtn('terms-btn-pro')"><span>Li e aceito os Termos de Uso e o Contrato de Adesão *</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="tp2" onchange="updateTermsBtn('terms-btn-pro')"><span>Autorizo consulta de antecedentes BNMP e renovação semestral *</span></label>
+          <button class="btn-full btn-orange" id="terms-btn-pro" disabled onclick="goBack();showToast('✅ Termos aceitos e registrados!')" style="margin-top:12px">Aceitar termos →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CHAT LIST ══ -->
+    <div class="screen" id="s-chat-list">
+      <div class="screen-header">
+        <div class="sh-top"><button class="back-btn" onclick="goBack()">←</button><div class="sh-title">Mensagens</div></div>
+      </div>
+      <div class="screen-body">
+        <div onclick="goScreen('s-chat')" class="row-item">
+          <div class="avatar av-sm" style="background:#E85C20;position:relative">JF<div style="position:absolute;bottom:0;right:0;width:9px;height:9px;background:var(--gr);border-radius:50%;border:1.5px solid var(--wh)"></div></div>
+          <div class="row-info"><div class="row-title">João Ferreira</div><div class="row-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Estou a caminho, chego em 8 min!</div></div>
+          <div class="row-right"><div style="font-size:11px;color:var(--wg)">10:52</div><div class="bnav-badge" style="position:static;margin-top:4px">2</div></div>
+        </div>
+        <div class="row-item">
+          <div class="avatar av-sm" style="background:var(--ch)">RM</div>
+          <div class="row-info"><div class="row-title">REMENDA Suporte</div><div class="row-sub">Seu chamado foi publicado com sucesso!</div></div>
+          <div class="row-right"><div style="font-size:11px;color:var(--wg)">10:31</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <div class="toast" id="app-toast"></div>
+</div><!-- /app-shell -->
+
+<script>
+// ── CLOCK ──
+function updateClock(){ const d=new Date(); document.getElementById('clock').textContent=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+updateClock(); setInterval(updateClock,60000);
+
+// ── NAVIGATION ──
+const history=[];
+let currentScreen='s-onb';
+function goScreen(id){
+  const cur=document.getElementById(currentScreen);
+  const next=document.getElementById(id);
+  if(!next) return;
+  cur.classList.remove('active');
+  cur.classList.add('prev');
+  next.classList.add('active');
+  history.push(currentScreen);
+  currentScreen=id;
+  setTimeout(()=>cur.classList.remove('prev'),350);
+}
+function goBack(){
+  if(!history.length) return;
+  const prev=history.pop();
+  const cur=document.getElementById(currentScreen);
+  const prevEl=document.getElementById(prev);
+  cur.classList.remove('active');
+  prevEl.classList.remove('prev');
+  prevEl.classList.add('active');
+  currentScreen=prev;
+}
+function switchTab(el,screenId){
+  const nav=el.closest('.bottom-nav');
+  if(nav) nav.querySelectorAll('.bnav-item').forEach(i=>i.classList.remove('on'));
+  el.classList.add('on');
+  goScreen(screenId);
+}
+
+// ── ONBOARDING ──
+let onbStep=0;
+const onbData=[
+  {icon:'🔧',title:'Seu lar, resolvido.',sub:'Conectamos você a profissionais verificados para qualquer reparo ou reforma doméstica.',btn:'Próximo'},
+  {icon:'🔒',title:'Pagamento 100% seguro.',sub:'Seu dinheiro fica em custódia (escrow) e só é liberado ao profissional após você aprovar.',btn:'Próximo'},
+  {icon:'⭐',title:'Profissionais verificados.',sub:'Todos passam por verificação de identidade, antecedentes criminais e documentos profissionais.',btn:'Começar'},
+];
+function nextOnb(){
+  if(onbStep<2){ onbStep++; const d=onbData[onbStep]; document.getElementById('onb-icon').textContent=d.icon; document.getElementById('onb-title').textContent=d.title; document.getElementById('onb-sub').textContent=d.sub; document.getElementById('onb-btn').textContent=d.btn; ['od0','od1','od2'].forEach((id,i)=>{ const el=document.getElementById(id); el.classList.toggle('on',i===onbStep); el.style.width=i===onbStep?'22px':'8px'; }); }
+  else { goScreen('s-auth'); }
+}
+
+// ── TERMS BTN ──
+function updateTermsBtn(btnId){
+  const form=document.getElementById(btnId).closest('.screen');
+  const checks=form.querySelectorAll('.terms-accept input[required], .terms-accept input[type=checkbox]:not([id$="news"])');
+  let allRequired=true;
+  const btn=document.getElementById(btnId);
+  const ids=btnId==='terms-btn'?['tc1','tc2','tc3']:['tp1','tp2'];
+  allRequired=ids.every(id=>document.getElementById(id)&&document.getElementById(id).checked);
+  btn.disabled=!allRequired;
+}
+
+// ── TOAST ──
+function showToast(msg){ const t=document.getElementById('app-toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+// ── MASKS ──
+function maskCPF(el){ let v=el.value.replace(/\D/g,'').slice(0,11); v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); el.value=v; }
+function maskPhone(el){ let v=el.value.replace(/\D/g,'').slice(0,11); v=v.replace(/(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d)/,'$1-$2'); el.value=v; }
+
+// ── STAR RATING ──
+function selStar(n){ document.querySelectorAll('#s-avaliar .r-star').forEach((s,i)=>s.classList.toggle('sel',i<n)); }
+
+// ── CAT PILL SELECT ──
+function selCat(el){ el.closest('.cat-pills').querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('on')); el.classList.add('on'); }
+
+// ── CHAT ──
+function sendMsg(input){ if(!input.value.trim()) return; const wrap=document.querySelector('#s-chat .screen-body'); const div=document.createElement('div'); div.className='bubble-wrap mine'; div.innerHTML=`<div class="bubble-time">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2,'0')}</div><div class="bubble mine-b">${input.value}</div>`; wrap.appendChild(div); input.value=''; wrap.scrollTop=wrap.scrollHeight; }
+</script>
+</body>
+</html>

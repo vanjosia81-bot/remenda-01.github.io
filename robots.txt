@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /assets/
+
+# Atualize a URL abaixo com seu usuario GitHub:
+# Sitemap: https://SEU-USUARIO.github.io/remenda/sitemap.xml

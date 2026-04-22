@@ -1,0 +1,5 @@
+# GitHub Pages config - disables Jekyll processing
+# Isso garante que os arquivos HTML sejam servidos sem processamento adicional
+exclude:
+  - README.md
+  - "*.zip"
